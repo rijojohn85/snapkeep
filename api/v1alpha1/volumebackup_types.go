@@ -28,6 +28,7 @@ type HookSpec struct {
 }
 
 // VolumeBackupSpec defines the desired state of VolumeBackup
+// +kubebuilder:validation:XValidation:rule="has(self.preHook) == has(self.postHook)",message="prehook and posthook are required together"
 type VolumeBackupSpec struct {
 	// +required
 	// +kubebuilder:validation:MinLength=3

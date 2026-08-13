@@ -79,6 +79,9 @@ spec:
             - pvcName
             - volumeSnapshotClassName
             type: object
+            x-kubernetes-validations:
+            - message: prehook and posthook are required together
+              rule: has(self.preHook) == has(self.postHook)
           status:
             description: status defines the observed state of VolumeBackup
             properties:
