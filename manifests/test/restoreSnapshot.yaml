@@ -1,0 +1,19 @@
+# https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-pvc-restored
+  namespace: default
+  labels:
+    app: test-pvc-restored
+spec:
+  storageClassName: csi-hostpath-sc
+  dataSource:
+    name: test-pvc-snapshot
+    kind: VolumeSnapshot
+    apiGroup: snapshot.storage.k8s.io
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

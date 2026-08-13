@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: writeprintjob
+  namespace: default
+spec:
+  template:
+    spec:
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: test-pvc
+      containers:
+        - image: alpine:latest
+          name: writer
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "hello from writer container" > /data/message.txt
+              echo "data written successfully"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+        - image: alpine:latest
+          name: reader
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sleep 10
+              echo "reading data:"
+              cat /data/message.txt
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      restartPolicy: Never
+status: {}

@@ -1,0 +1,16 @@
+apiVersion: rijojohn.rijojohn.xyz/v1alpha1
+kind: VolumeBackup
+metadata:
+  name: testvolback
+  namespace: default
+spec:
+  pvcName: test-pvc
+  volumeSnapshotClassName: csi-hostpath-snapclass
+  preHook:
+    podName: testpod
+    containerName: testpod
+    command: ["sh", "-c", "echo hello"]
+  postHook:
+    podName: testpod
+    containerName: testpod
+    command: ["sh", "-c", "echo hello"]

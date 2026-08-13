@@ -1,0 +1,9 @@
+apiVersion: rijojohn.rijojohn.xyz/v1alpha1
+kind: VolumeRestore
+metadata:
+  labels:
+    app.kubernetes.io/name: snapshot
+    app.kubernetes.io/managed-by: kustomize
+  name: volumerestore-sample
+spec:
+  # TODO(user): Add fields here

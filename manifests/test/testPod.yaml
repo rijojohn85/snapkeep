@@ -1,0 +1,22 @@
+# https://kubernetes.io/docs/concepts/workloads/pods/
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "testpod"
+  namespace: default
+  labels:
+    app: "testpod"
+spec:
+  containers:
+    - name: testpod
+      image: "alpine:latest"
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: test-pvc
+  restartPolicy: Always
+---
