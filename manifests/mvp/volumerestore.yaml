@@ -1,0 +1,10 @@
+apiVersion: rijojohn.rijojohn.xyz/v1alpha1
+kind: VolumeRestore
+metadata:
+  name: mysql-restore
+  namespace: default
+spec:
+  snapshotName: snapshot-mysql-backup
+  storageClassName: csi-hostpath-sc
+  accessModes:
+    - ReadWriteOnce

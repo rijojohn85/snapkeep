@@ -1,0 +1,27 @@
+apiVersion: rijojohn.rijojohn.xyz/v1alpha1
+kind: VolumeBackup
+metadata:
+  name: mysql-backup
+  namespace: default
+spec:
+  pvcName: mysql-pvc
+  volumeSnapshotClassName: csi-hostpath-snapclass
+  preHook:
+    podName: mysql
+    containerName: mysql
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mysql -uroot -prootpass -e "FLUSH TABLES WITH READ LOCK; SELECT SLEEP(600);" > /tmp/lock.log 2>&1 &
+        echo $! > /tmp/lock.pid
+        sleep 2
+  postHook:
+    podName: mysql
+    containerName: mysql
+    command:
+      - /bin/sh
+      - -c
+      - |
+        kill $(cat /tmp/lock.pid) 2>/dev/null
+        rm -f /tmp/lock.pid
