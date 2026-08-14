@@ -112,6 +112,9 @@ var _ = BeforeSuite(func() {
 	err = SetupVolumeBackupWebhookWithManager(mgr)
 	Expect(err).NotTo(HaveOccurred())
 
+	err = SetupVolumeRestoreWebhookWithManager(mgr)
+	Expect(err).NotTo(HaveOccurred())
+
 	// +kubebuilder:scaffold:webhook
 
 	go func() {

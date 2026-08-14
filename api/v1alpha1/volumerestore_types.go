@@ -17,33 +17,37 @@ limitations under the License.
 package v1alpha1
 
 import (
+	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-// NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
-
 // VolumeRestoreSpec defines the desired state of VolumeRestore
 type VolumeRestoreSpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-	// The following markers will use OpenAPI v3 schema to validate the value
-	// More info: https://book.kubebuilder.io/reference/markers/crd-validation.html
-
-	// foo is an example field of VolumeRestore. Edit volumerestore_types.go to remove/update
+	// name of storage class, if empty: defaults to cluster default
 	// +optional
-	Foo *string `json:"foo,omitempty"`
+	StorageClassName *string `json:"storageClassName,omitempty"`
+
+	// name of the snapshot to restore from
+	// +required
+	SnapshotName string `json:"snapshotName"`
+
+	// access modes of the pvc
+	// +required
+	// +kubebuilder:validation:MinItems=1
+	AccessModes []corev1.PersistentVolumeAccessMode `json:"accessModes"`
+
+	// storage: the amount of storage required for the PVC
+	// if left empty, it will be set to restore size from the volumesnapshot
+	// +optional
+	Storage *resource.Quantity `json:"storage,omitempty"`
 }
 
 // VolumeRestoreStatus defines the observed state of VolumeRestore.
 type VolumeRestoreStatus struct {
-	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-
-	// For Kubernetes API conventions, see:
-	// https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties
-
+	// name of the PVC to which data has been restored.
+	PVCName string `json:"pvcName,omitempty"`
 	// conditions represent the current state of the VolumeRestore resource.
 	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
 	//
@@ -61,6 +65,7 @@ type VolumeRestoreStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:printcolumn:name="PVCName",type=string,JSONPath=`.status.pvcName`
 
 // VolumeRestore is the Schema for the volumerestores API
 type VolumeRestore struct {

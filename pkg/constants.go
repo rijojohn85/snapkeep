@@ -1,5 +1,7 @@
 package constants
 
+import "time"
+
 // Reconciliation phases summarize the overall VolumeBackup workflow, while
 // condition names record the completion of individual snapshot and hook steps.
 // The hook conditions let retries resume without repeating work whose success
@@ -22,4 +24,12 @@ const (
 	CONDITION_POST_HOOK_DONE = "PostHookCompleted"
 	// PHASE_READY_TO_USE means the snapshot and optional post-hook are complete.
 	PHASE_READY_TO_USE = "SNAPSHOT_CREATED"
+
+	// records whether the snapshot has been restored to a pvc
+	CONDITION_SNAPSHOT_RESTORED = "SNAPSHOT_RESTORED"
+
+	// records whether the snapshot restore has failed
+	CONDITION_SNAPSHOT_RESTORE_FAILED = "SNAPSHOT_RESTORE_FAILED"
+
+	REQUEUE_AFTER = 30 * time.Second
 )

@@ -14,7 +14,11 @@ spec:
     singular: volumerestore
   scope: Namespaced
   versions:
-  - name: v1alpha1
+  - additionalPrinterColumns:
+    - jsonPath: .status.pvcName
+      name: PVCName
+      type: string
+    name: v1alpha1
     schema:
       openAPIV3Schema:
         description: VolumeRestore is the Schema for the volumerestores API
@@ -39,10 +43,31 @@ spec:
           spec:
             description: spec defines the desired state of VolumeRestore
             properties:
-              foo:
-                description: foo is an example field of VolumeRestore. Edit volumerestore_types.go
-                  to remove/update
+              accessModes:
+                description: access modes of the pvc
+                items:
+                  type: string
+                minItems: 1
+                type: array
+              snapshotName:
+                description: name of the snapshot to restore from
                 type: string
+              storage:
+                anyOf:
+                - type: integer
+                - type: string
+                description: |-
+                  storage: the amount of storage required for the PVC
+                  if left empty, it will be set to restore size from the volumesnapshot
+                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                x-kubernetes-int-or-string: true
+              storageClassName:
+                description: 'name of storage class, if empty: defaults to cluster
+                  default'
+                type: string
+            required:
+            - accessModes
+            - snapshotName
             type: object
           status:
             description: status defines the observed state of VolumeRestore
@@ -116,6 +141,9 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              pvcName:
+                description: name of the PVC to which data has been restored.
+                type: string
             type: object
         required:
         - spec
